@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}AI Journal – MindCare AI{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="h3 fw-bold mb-1">AI-Powered Reflective Journal</h1>
+    <p class="text-muted mb-0">Your private thoughts are analyzed by our TF-IDF + Machine Learning NLP pipeline to highlight emotional patterns.</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="mc-card p-4">
+            <h2 class="h5 fw-bold mb-3">Write a New Journal Entry</h2>
+            <form method="POST" action="{{ url_for('add_journal') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="mb-3">
+                    <label for="journal_title" class="form-label fw-semibold">Entry Title</label>
+                    <input type="text" class="form-control" id="journal_title" name="title" required maxlength="150" placeholder="e.g., Preparing for Final Exams">
+                </div>
+
+                <div class="mb-3">
+                    <label for="journal_content" class="form-label fw-semibold">Your Thoughts & Feelings</label>
+                    <textarea class="form-control" id="journal_content" name="content" rows="7" required minlength="5" placeholder="Express what happened today, how it made you feel, or what is on your mind..."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-mc-primary w-100">Analyze Emotion & Save</button>
+            </form>
+            <p class="small text-muted mt-3 mb-0">
+                <i class="bi bi-info-circle me-1"></i> Entries are private to your account and never shared or used to train models.
+            </p>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="mc-card p-4">
+            <h2 class="h5 fw-bold mb-3">Saved Entries & NLP Analysis ({{ entries|length }})</h2>
+            {% if entries %}
+                <div class="d-flex flex-column gap-3">
+                {% for entry in entries %}
+                    <div class="p-3 border rounded-4 bg-light">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <div>
+                                <h3 class="h6 fw-bold mb-0">{{ entry.title }}</h3>
+                                <small class="text-muted">{{ entry.created_at.strftime('%b %d, %Y at %I:%M %p') }}</small>
+                            </div>
+                            {% if entry.emotion_result %}
+                            <span class="emotion-badge emotion-{{ entry.emotion_result.predicted_emotion }}">
+                                {{ entry.emotion_result.predicted_emotion }} · {{ (entry.emotion_result.confidence * 100)|round(1) }}%
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <p class="mb-3 text-dark" style="white-space: pre-line;">{{ entry.content }}</p>
+
+                        {% if entry.emotion_result %}
+                        <div class="p-3 bg-white rounded-3 border mb-3">
+                            <div class="small fw-bold text-primary mb-1"><i class="bi bi-cpu me-1"></i> AI Emotion Insight</div>
+                            <p class="small text-muted mb-2">{{ entry.emotion_result.explanation }}</p>
+                            {% set probs = entry.emotion_result.get_probabilities() %}
+                            {% if probs %}
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for emo, score in probs.items() %}
+                                <span class="badge text-bg-light border text-dark">{{ emo }}: {{ (score * 100)|round(1) }}%</span>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-sm btn-outline-primary rounded-3" type="button" data-bs-toggle="collapse" data-bs-target="#editJournal{{ entry.id }}">
+                                <i class="bi bi-pencil"></i> Edit
+                            </button>
+                            <form method="POST" action="{{ url_for('delete_journal', journal_id=entry.id) }}" onsubmit="return confirm('Delete this journal entry permanently?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-3"><i class="bi bi-trash"></i> Delete</button>
+                            </form>
+                        </div>
+
+                        <div class="collapse mt-3" id="editJournal{{ entry.id }}">
+                            <form method="POST" action="{{ url_for('edit_journal', journal_id=entry.id) }}" class="p-3 bg-white rounded-3 border">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <div class="mb-2">
+                                    <input type="text" name="title" value="{{ entry.title }}" class="form-control form-control-sm" required maxlength="150">
+                                </div>
+                                <div class="mb-2">
+                                    <textarea name="content" rows="4" class="form-control form-control-sm" required minlength="5">{{ entry.content }}</textarea>
+                                </div>
+                                <button type="submit" class="btn btn-sm btn-mc-primary">Save & Re-Analyze</button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted mb-0">No journal entries yet. Start reflecting on the left to see live NLP emotion classification.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

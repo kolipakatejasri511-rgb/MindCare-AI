@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: mindcare-ai
+    runtime: python
+    buildCommand: pip install -r requirements.txt && python ml_model/train_model.py
+    startCommand: gunicorn app:app
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: FLASK_ENV
+        value: production
+      - key: FLASK_DEBUG
+        value: "0"
+      - key: SESSION_COOKIE_SECURE
+        value: "true"

@@ -1,0 +1,62 @@
+{
+  "model_type": "TF-IDF + LogisticRegression",
+  "classes": [
+    "Anger",
+    "Fear",
+    "Joy",
+    "Neutral",
+    "Sadness"
+  ],
+  "dataset_path": "sample_emotion_dataset.csv",
+  "dataset_note": "Development sample emotion dataset (not clinically validated).",
+  "total_samples": 275,
+  "train_samples": 220,
+  "test_samples": 55,
+  "dev_split_accuracy": 0.6909,
+  "trained_at_utc": "2026-12-01T09:44:44.013184+00:00",
+  "classification_report": {
+    "Anger": {
+      "precision": 0.6153846153846154,
+      "recall": 0.7272727272727273,
+      "f1-score": 0.6666666666666666,
+      "support": 11.0
+    },
+    "Fear": {
+      "precision": 1.0,
+      "recall": 0.6363636363636364,
+      "f1-score": 0.7777777777777778,
+      "support": 11.0
+    },
+    "Joy": {
+      "precision": 0.7,
+      "recall": 0.6363636363636364,
+      "f1-score": 0.6666666666666666,
+      "support": 11.0
+    },
+    "Neutral": {
+      "precision": 0.6363636363636364,
+      "recall": 0.6363636363636364,
+      "f1-score": 0.6363636363636364,
+      "support": 11.0
+    },
+    "Sadness": {
+      "precision": 0.6428571428571429,
+      "recall": 0.8181818181818182,
+      "f1-score": 0.72,
+      "support": 11.0
+    },
+    "accuracy": 0.6909090909090909,
+    "macro avg": {
+      "precision": 0.7189210789210788,
+      "recall": 0.6909090909090909,
+      "f1-score": 0.6934949494949494,
+      "support": 55.0
+    },
+    "weighted avg": {
+      "precision": 0.7189210789210789,
+      "recall": 0.6909090909090909,
+      "f1-score": 0.6934949494949495,
+      "support": 55.0
+    }
+  }
+}

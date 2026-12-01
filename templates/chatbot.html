@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}AI Wellness Chatbot – MindCare AI{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-1">AI Wellness Companion</h1>
+        <p class="text-muted mb-0">Supportive stress management, breathing guides, and daily self-care conversation.</p>
+    </div>
+    <form method="POST" action="{{ url_for('clear_chatbot') }}" onsubmit="return confirm('Clear your chat history?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-outline-secondary btn-sm rounded-3">
+            <i class="bi bi-trash3 me-1"></i> Clear History
+        </button>
+    </form>
+</div>
+
+<!-- Prominent Crisis Safety Banner (shown when crisis risk is flagged) -->
+<div id="crisis-support-banner" class="mc-helpline-box mb-4 {% if not show_crisis_banner %}d-none{% endif %}" role="alert">
+    <h2 class="h5 fw-bold text-danger mb-2"><i class="bi bi-exclamation-triangle-fill me-2"></i>Immediate Support & Safety Resources</h2>
+    <p class="mb-2">If you feel overwhelmed, unsafe, or are thinking about hurting yourself, please reach out right now to a trusted person, counselor, or emergency service:</p>
+    <div class="row g-2">
+        {% for res in indian_crisis_resources %}
+        <div class="col-md-6">
+            <div class="p-2 bg-white rounded-3 border border-danger-subtle">
+                <div class="fw-bold text-danger">{{ res.name }}: {{ res.number }}</div>
+                <div class="small text-muted">{{ res.description }}</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="mc-card p-4">
+    <div class="alert alert-info rounded-4 small mb-3">
+        <i class="bi bi-shield-check me-1"></i> <strong>Transparency Notice:</strong> I am an AI wellness assistant for emotional reflection and relaxation tips. I cannot diagnose conditions or prescribe medication.
+    </div>
+
+    <div id="chat-window" class="mc-chat-window mb-3">
+        {% if not messages %}
+            <div class="mc-bubble mc-bubble-bot">
+                Hello {{ current_user.full_name.split()[0] }}! I'm MindCare AI, your wellness companion. How are you feeling today? You can share what's on your mind or pick a quick topic below.
+            </div>
+        {% else %}
+            {% for msg in messages %}
+            <div class="mc-bubble {% if msg.sender == 'user' %}mc-bubble-user{% elif msg.is_crisis_flagged %}mc-bubble-bot mc-bubble-crisis{% else %}mc-bubble-bot{% endif %}">{{ msg.message }}</div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <!-- Quick Prompt Chips -->
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" data-chat-prompt="I feel stressed about exams and deadlines.">Exam Stress</button>
+        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" data-chat-prompt="Can you guide me through a breathing exercise?">Breathing Guide</button>
+        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" data-chat-prompt="I am having trouble sleeping lately.">Sleep Tips</button>
+        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" data-chat-prompt="Suggest a healthy daily routine for balance.">Daily Routine</button>
+        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" data-chat-prompt="What are your limitations?">AI Limitations</button>
+    </div>
+
+    <form id="chatbot-form" method="POST" action="{{ url_for('chatbot') }}" class="d-flex gap-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="text" id="chatbot-input" name="message" class="form-control" required maxlength="1500" placeholder="Type your thoughts or ask for a relaxation exercise...">
+        <button type="submit" class="btn btn-mc-primary px-4">Send</button>
+    </form>
+</div>
+{% endblock %}

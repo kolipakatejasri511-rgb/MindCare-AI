@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Profile & Privacy – MindCare AI{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="h3 fw-bold mb-1">Profile & Privacy Settings</h1>
+    <p class="text-muted mb-0">Manage your personal preferences, password, and data ownership controls.</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="mc-card p-4">
+            <h2 class="h5 fw-bold mb-3">Account & Wellness Preferences</h2>
+            <form method="POST" action="{{ url_for('update_profile') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="mb-3">
+                    <label for="full_name" class="form-label fw-semibold">Full Name</label>
+                    <input type="text" class="form-control" id="full_name" name="full_name" value="{{ current_user.full_name }}" required minlength="2" maxlength="100">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Email Address</label>
+                    <input type="email" class="form-control bg-light" value="{{ current_user.email }}" disabled>
+                </div>
+
+                <div class="mb-3">
+                    <label for="daily_goal" class="form-label fw-semibold">Daily Wellness Goal</label>
+                    <input type="text" class="form-control" id="daily_goal" name="daily_goal" value="{{ current_user.daily_goal }}" maxlength="200">
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Preferred Self-Care Categories</label>
+                    <div class="row g-2">
+                        {% for key, label in preference_choices %}
+                        <div class="col-sm-6">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="preferences" value="{{ key }}" id="p_{{ key }}" {% if key in selected_prefs %}checked{% endif %}>
+                                <label class="form-check-label" for="p_{{ key }}">{{ label }}</label>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <hr>
+                <h3 class="h6 fw-bold mb-3">Change Password (Optional)</h3>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="current_password" class="form-label small fw-semibold">Current Password</label>
+                        <input type="password" class="form-control" id="current_password" name="current_password" placeholder="Required to change password">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="new_password" class="form-label small fw-semibold">New Password (min 8 chars)</label>
+                        <input type="password" class="form-control" id="new_password" name="new_password" minlength="8" placeholder="Leave blank to keep current">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-mc-primary">Save Changes</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="mc-card p-4 mb-4">
+            <h2 class="h5 fw-bold mb-3">Your Private Data Summary</h2>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex justify-content-between px-0">
+                    <span>Mood Entries</span><strong>{{ mood_count }}</strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between px-0">
+                    <span>Journal Reflections</span><strong>{{ journal_count }}</strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between px-0">
+                    <span>Chat Messages</span><strong>{{ chat_count }}</strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between px-0">
+                    <span>Member Since</span><strong>{{ current_user.created_at.strftime('%b %d, %Y') }}</strong>
+                </li>
+            </ul>
+        </div>
+
+        <div class="mc-card p-4 border-danger-subtle" style="background: #fff8f8;">
+            <h2 class="h5 fw-bold text-danger mb-2"><i class="bi bi-exclamation-octagon me-1"></i> Delete Account & Personal Data</h2>
+            <p class="small text-muted">
+                This permanently deletes your profile, mood records, private journal entries, AI emotion results, recommendations, and chat history from MindCare AI.
+            </p>
+            <form method="POST" action="{{ url_for('delete_account') }}" onsubmit="return confirm('Are you sure? This permanently deletes your account and all private data.');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="mb-3">
+                    <label for="confirm_delete_password" class="form-label small fw-semibold">Confirm Your Password</label>
+                    <input type="password" class="form-control" id="confirm_delete_password" name="confirm_password" required placeholder="Enter password to confirm deletion">
+                </div>
+                <button type="submit" class="btn btn-danger w-100 rounded-3 fw-semibold">Permanently Delete My Account</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

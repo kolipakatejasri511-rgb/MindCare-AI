@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Mood Tracker – MindCare AI{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="h3 fw-bold mb-1">Daily Mood Tracker</h1>
+    <p class="text-muted mb-0">Record how you feel today with intensity and personal context.</p>
+</div>
+
+<div class="row g-4">
+    <!-- New Mood Form -->
+    <div class="col-lg-5">
+        <div class="mc-card p-4">
+            <h2 class="h5 fw-bold mb-3">Log a Mood Check-In</h2>
+            <form method="POST" action="{{ url_for('add_mood') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <label class="form-label fw-semibold">Select Mood</label>
+                <div class="row g-2 mb-3">
+                    {% for m in mood_options %}
+                    <div class="col-3">
+                        <input class="mood-radio-input" type="radio" name="mood" id="mood_{{ m.name }}" value="{{ m.name }}" {% if loop.first %}checked{% endif %}>
+                        <label class="mood-pill-label" for="mood_{{ m.name }}">
+                            <span class="mood-emoji">{{ m.emoji }}</span>
+                            <span class="small">{{ m.name }}</span>
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="mood_intensity" class="form-label fw-semibold d-flex justify-content-between">
+                        <span>Mood Intensity (1 = Mild, 5 = Strong)</span>
+                        <span id="mood_intensity_val" class="text-primary">3 / 5</span>
+                    </label>
+                    <input type="range" class="form-range" id="mood_intensity" name="intensity" min="1" max="5" value="3" data-intensity-range="mood_intensity_val">
+                </div>
+
+                <div class="mb-3">
+                    <label for="recorded_at" class="form-label fw-semibold">Date & Time</label>
+                    <input type="datetime-local" class="form-control" id="recorded_at" name="recorded_at" value="{{ default_datetime }}">
+                </div>
+
+                <div class="mb-3">
+                    <label for="mood_note" class="form-label fw-semibold">Personal Notes (Optional)</label>
+                    <textarea class="form-control" id="mood_note" name="note" rows="3" maxlength="1000" placeholder="What happened around this moment?"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-mc-primary w-100">Save Mood Entry</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Mood History -->
+    <div class="col-lg-7">
+        <div class="mc-card p-4">
+            <h2 class="h5 fw-bold mb-3">Your Private Mood History ({{ moods|length }})</h2>
+            {% if moods %}
+                <div class="d-flex flex-column gap-3">
+                {% for entry in moods %}
+                    <div class="p-3 border rounded-4 bg-light">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fs-3">{{ mood_emoji_map.get(entry.mood, '🙂') }}</span>
+                                <div>
+                                    <div class="fw-bold">{{ entry.mood }} · Intensity {{ entry.intensity }}/5</div>
+                                    <small class="text-muted">{{ entry.recorded_at.strftime('%b %d, %Y at %I:%M %p') }}</small>
+                                </div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-sm btn-outline-primary rounded-3" type="button" data-bs-toggle="collapse" data-bs-target="#editMood{{ entry.id }}">
+                                    <i class="bi bi-pencil"></i> Edit
+                                </button>
+                                <form method="POST" action="{{ url_for('delete_mood', mood_id=entry.id) }}" onsubmit="return confirm('Delete this mood entry?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-3"><i class="bi bi-trash"></i> Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                        {% if entry.note %}
+                            <p class="mb-0 mt-2 text-dark">{{ entry.note }}</p>
+                        {% endif %}
+
+                        <!-- Inline Edit Form -->
+                        <div class="collapse mt-3" id="editMood{{ entry.id }}">
+                            <form method="POST" action="{{ url_for('edit_mood', mood_id=entry.id) }}" class="p-3 bg-white rounded-3 border">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <div class="row g-2 mb-2">
+                                    <div class="col-sm-4">
+                                        <label class="form-label small fw-semibold">Mood</label>
+                                        <select name="mood" class="form-select form-select-sm">
+                                            {% for m in mood_options %}
+                                            <option value="{{ m.name }}" {% if m.name == entry.mood %}selected{% endif %}>{{ m.emoji }} {{ m.name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <label class="form-label small fw-semibold">Intensity</label>
+                                        <input type="number" name="intensity" min="1" max="5" value="{{ entry.intensity }}" class="form-control form-control-sm">
+                                    </div>
+                                    <div class="col-sm-5">
+                                        <label class="form-label small fw-semibold">Date & Time</label>
+                                        <input type="datetime-local" name="recorded_at" value="{{ entry.recorded_at.strftime('%Y-%m-%dT%H:%M') }}" class="form-control form-control-sm">
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <input type="text" name="note" value="{{ entry.note or '' }}" class="form-control form-control-sm" placeholder="Personal note">
+                                </div>
+                                <button type="submit" class="btn btn-sm btn-mc-primary">Update Entry</button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted mb-0">No mood entries recorded yet. Log your first mood on the left!</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

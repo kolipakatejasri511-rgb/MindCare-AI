@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Analytics & Reports – MindCare AI{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Mood Analytics & Wellness Reports</h1>
+        <p class="text-muted mb-0">Visualize daily, weekly, and monthly mood patterns alongside AI journal emotions.</p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('reports', range='7d') }}" class="btn btn-sm {% if preset == '7d' %}btn-mc-primary{% else %}btn-outline-secondary{% endif %} rounded-3">Last 7 Days</a>
+        <a href="{{ url_for('reports', range='30d') }}" class="btn btn-sm {% if preset == '30d' %}btn-mc-primary{% else %}btn-outline-secondary{% endif %} rounded-3">Last 30 Days</a>
+        <a href="{{ url_for('reports', range='all') }}" class="btn btn-sm {% if preset == 'all' %}btn-mc-primary{% else %}btn-outline-secondary{% endif %} rounded-3">All Time</a>
+    </div>
+</div>
+
+<!-- Date Filter -->
+<div class="mc-card p-3 mb-4">
+    <form method="GET" action="{{ url_for('reports') }}" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label for="start_date" class="form-label small fw-semibold mb-1">Start Date</label>
+            <input type="date" class="form-control form-control-sm" id="start_date" name="start_date" value="{{ start_date }}">
+        </div>
+        <div class="col-md-4">
+            <label for="end_date" class="form-label small fw-semibold mb-1">End Date</label>
+            <input type="date" class="form-control form-control-sm" id="end_date" name="end_date" value="{{ end_date }}">
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-sm btn-mc-primary flex-grow-1">Filter Report</button>
+            <a href="{{ url_for('reports') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+</div>
+
+<!-- Summary KPIs -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="mc-stat-card mc-stat-lavender">
+            <div class="small text-muted">Filtered Mood Entries</div>
+            <div class="fs-3 fw-bold">{{ analytics.total_moods }}</div>
+            <div class="small text-muted">Avg Intensity: {{ analytics.avg_intensity }} / 5</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="mc-stat-card mc-stat-blue">
+            <div class="small text-muted">Weekly Report (7 Days)</div>
+            <div class="fs-3 fw-bold">{{ analytics.weekly_count }}</div>
+            <div class="small text-muted">Avg Intensity: {{ analytics.weekly_avg }} / 5</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="mc-stat-card mc-stat-green">
+            <div class="small text-muted">Monthly Report (30 Days)</div>
+            <div class="fs-3 fw-bold">{{ analytics.monthly_count }}</div>
+            <div class="small text-muted">Avg Intensity: {{ analytics.monthly_avg }} / 5</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="mc-stat-card">
+            <div class="small text-muted">Analyzed Journals</div>
+            <div class="fs-3 fw-bold">{{ analytics.total_journals }}</div>
+            <div class="small text-muted">NLP Emotion Records</div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts -->
+<script id="reports-chart-data" type="application/json">{{ chart_json|safe }}</script>
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="mc-card p-4 h-100">
+            <h2 class="h5 fw-bold mb-3">Daily Mood Intensity Analysis</h2>
+            <div style="height: 270px;"><canvas id="reportsDailyChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="mc-card p-4 h-100">
+            <h2 class="h5 fw-bold mb-3">Mood Category Distribution</h2>
+            <div style="height: 270px;"><canvas id="reportsMoodDistChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="mc-card p-4 h-100">
+            <h2 class="h5 fw-bold mb-3">AI Journal Emotion Distribution</h2>
+            <div style="height: 260px;"><canvas id="reportsEmotionDistChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="mc-card p-4 h-100">
+            <h2 class="h5 fw-bold mb-3">Journal Sentiment Trend</h2>
+            <div style="height: 260px;"><canvas id="reportsSentimentTrendChart"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<!-- Timeline -->
+<div class="mc-card p-4">
+    <h2 class="h5 fw-bold mb-3">Mood History Timeline</h2>
+    {% if analytics.moods_desc %}
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Date & Time</th>
+                    <th>Mood</th>
+                    <th>Intensity</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in analytics.moods_desc %}
+                <tr>
+                    <td class="text-nowrap">{{ m.recorded_at.strftime('%Y-%m-%d %I:%M %p') }}</td>
+                    <td>{{ mood_emoji_map.get(m.mood, '') }} {{ m.mood }}</td>
+                    <td><span class="badge text-bg-light border text-dark">{{ m.intensity }} / 5</span></td>
+                    <td class="text-muted">{{ m.note or '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="text-muted mb-0">No mood entries found in this date range.</p>
+    {% endif %}
+</div>
+{% endblock %}

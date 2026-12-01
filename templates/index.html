@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% block title %}MindCare AI – AI-Powered Mental Wellness Platform{% endblock %}
+
+{% block public_content %}
+<!-- Home / Hero Section -->
+<section id="home" class="mc-hero py-5">
+    <div class="container py-4">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7 mc-fade-in">
+                <span class="badge rounded-pill px-3 py-2 mb-3" style="background: var(--mc-lavender-soft); color: var(--mc-lavender-dark);">
+                    <i class="bi bi-heart-pulse-fill me-1"></i> Private & Empathetic Wellness Companion
+                </span>
+                <h1 class="display-5 fw-bold mb-3" style="letter-spacing: -0.02em;">
+                    Understand Your Daily Emotions with Calm, Intelligent Support
+                </h1>
+                <p class="lead text-muted mb-4">
+                    MindCare AI helps you track daily moods, reflect through private journaling, uncover emotional patterns using NLP & Machine Learning, and receive personalized self-care guidance.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{{ url_for('register') }}" class="btn btn-mc-primary btn-lg px-4">
+                        Get Started Free <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                    <a href="{{ url_for('login') }}" class="btn btn-mc-outline btn-lg px-4">
+                        Login
+                    </a>
+                </div>
+                <p class="small text-muted mt-3 mb-0">
+                    <i class="bi bi-shield-check text-success me-1"></i> Self-reflection & wellness support only — never a replacement for clinical care.
+                </p>
+            </div>
+            <div class="col-lg-5">
+                <div class="mc-card p-4 mc-fade-in">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <img src="{{ url_for('static', filename='images/mindcare-logo.svg') }}" alt="MindCare AI" width="48" height="48">
+                        <div>
+                            <h2 class="h5 fw-bold mb-0">Daily Wellness Snapshot</h2>
+                            <small class="text-muted">Private Self-Reflection Overview</small>
+                        </div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="mc-stat-card mc-stat-lavender">
+                                <div class="small text-muted">Mood Check-Ins</div>
+                                <div class="fs-5 fw-bold mt-1">😊 Calm · 4/5</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="mc-stat-card mc-stat-green">
+                                <div class="small text-muted">AI Emotion Insight</div>
+                                <div class="fs-5 fw-bold mt-1">Joy · Clarity</div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="mc-stat-card mc-stat-blue">
+                                <div class="small text-muted mb-1">Guided Support</div>
+                                <div class="fw-semibold">4-7-8 Breathing · Journaling · Mood Trends</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section id="about" class="py-5">
+    <div class="container py-3">
+        <div class="row justify-content-center text-center mb-4">
+            <div class="col-lg-8">
+                <h2 class="fw-bold mb-3">About MindCare AI</h2>
+                <p class="text-muted fs-5">
+                    Students and adults often carry stress silently without noticing gradual shifts in mood or sleep. MindCare AI provides a safe, uncluttered space to pause, log daily feelings, and spot meaningful emotional patterns over weeks and months.
+                </p>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="mc-card mc-card-hover p-4 h-100">
+                    <div class="fs-2 text-primary mb-2"><i class="bi bi-lock-fill"></i></div>
+                    <h3 class="h5 fw-bold">Privacy-First Isolation</h3>
+                    <p class="text-muted mb-0">Your journal entries and mood logs stay strictly tied to your authenticated account with hashed passwords and CSRF protection.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mc-card mc-card-hover p-4 h-100">
+                    <div class="fs-2 text-success mb-2"><i class="bi bi-cpu-fill"></i></div>
+                    <h3 class="h5 fw-bold">Transparent NLP Analysis</h3>
+                    <p class="text-muted mb-0">Our TF-IDF + Machine Learning classifier highlights predicted emotions and confidence clearly without making clinical claims.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mc-card mc-card-hover p-4 h-100">
+                    <div class="fs-2 text-danger mb-2"><i class="bi bi-life-preserver"></i></div>
+                    <h3 class="h5 fw-bold">Safety-Aware Guidance</h3>
+                    <p class="text-muted mb-0">Our wellness chatbot detects signs of crisis distress and immediately surfaces Emergency (112) and Tele-MANAS (14416) support.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section id="features" class="py-5 bg-white border-top border-bottom">
+    <div class="container py-3">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Core Wellness Features</h2>
+            <p class="text-muted">Everything designed for calm, accessible everyday mental self-care.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4">
+                <div class="mc-card p-4 h-100">
+                    <h3 class="h5 fw-bold"><i class="bi bi-emoji-smile text-primary me-2"></i>Daily Mood Tracking</h3>
+                    <p class="text-muted mb-0">Log 8 expressive moods with 1–5 intensity ratings, timestamps, and optional reflection notes.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="mc-card p-4 h-100">
+                    <h3 class="h5 fw-bold"><i class="bi bi-journal-richtext text-success me-2"></i>AI Journal Analysis</h3>
+                    <p class="text-muted mb-0">Write freely and receive instant emotion classification (Joy, Sadness, Anger, Fear, Neutral) with simple explanations.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="mc-card p-4 h-100">
+                    <h3 class="h5 fw-bold"><i class="bi bi-chat-dots text-info me-2"></i>AI Wellness Chatbot</h3>
+                    <p class="text-muted mb-0">Get empathetic breathing guides, relaxation prompts, and healthy daily routines whenever you need to unwind.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="mc-card p-4 h-100">
+                    <h3 class="h5 fw-bold"><i class="bi bi-stars text-warning me-2"></i>Tailored Recommendations</h3>
+                    <p class="text-muted mb-0">Receive activity suggestions matched to your recent mood patterns and personal self-care preferences.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="mc-card p-4 h-100">
+                    <h3 class="h5 fw-bold"><i class="bi bi-graph-up-arrow text-primary me-2"></i>Visual Mood Analytics</h3>
+                    <p class="text-muted mb-0">Explore weekly and monthly charts, emotion distributions, and sentiment timelines filtered by date.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="mc-card p-4 h-100">
+                    <h3 class="h5 fw-bold"><i class="bi bi-universal-access text-success me-2"></i>Accessible Design</h3>
+                    <p class="text-muted mb-0">High-contrast text, soothing colors, and clear touch-friendly controls built comfortably for all age groups.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section id="how-it-works" class="py-5">
+    <div class="container py-3">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">How MindCare AI Works</h2>
+            <p class="text-muted">Start your daily mental wellness habit in four simple steps.</p>
+        </div>
+        <div class="row g-4 text-center">
+            <div class="col-md-3">
+                <div class="mc-card p-4 h-100">
+                    <div class="badge rounded-pill bg-primary fs-6 mb-3 px-3 py-2">1</div>
+                    <h3 class="h6 fw-bold">Create Private Account</h3>
+                    <p class="small text-muted mb-0">Register securely and pick your preferred wellness activities.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="mc-card p-4 h-100">
+                    <div class="badge rounded-pill bg-info text-dark fs-6 mb-3 px-3 py-2">2</div>
+                    <h3 class="h6 fw-bold">Check In & Journal</h3>
+                    <p class="small text-muted mb-0">Record today's mood intensity and write down thoughts in your journal.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="mc-card p-4 h-100">
+                    <div class="badge rounded-pill bg-success fs-6 mb-3 px-3 py-2">3</div>
+                    <h3 class="h6 fw-bold">Review AI Insights</h3>
+                    <p class="small text-muted mb-0">See NLP emotion predictions, confidence scores, and weekly charts.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="mc-card p-4 h-100">
+                    <div class="badge rounded-pill bg-secondary fs-6 mb-3 px-3 py-2">4</div>
+                    <h3 class="h6 fw-bold">Practice Self-Care</h3>
+                    <p class="small text-muted mb-0">Follow personalized tips or chat with the wellness bot anytime.</p>
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-5">
+            <a href="{{ url_for('register') }}" class="btn btn-mc-primary btn-lg px-5">Get Started Today</a>
+        </div>
+    </div>
+</section>
+{% endblock %}
